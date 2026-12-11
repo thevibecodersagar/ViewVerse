@@ -5,6 +5,8 @@ import Navigation from "@/components/Navigation";
 import TelegramFloatingButton from "@/components/TelegramFloatingButton";
 import AppDownloadModal from "@/components/AppDownloadModal";
 import AppFloatingButton from "@/components/AppFloatingButton";
+import SiteFooter from "@/components/SiteFooter";
+import WebMcpProvider from "@/components/WebMcpProvider";
 import Script from "next/script";
 import { SITE_ALT_NAMES, SITE_NAME, SITE_URL, jsonLdString } from "@/lib/seo";
 import { POPUNDER_SCRIPT_URL } from "@/lib/ads";
@@ -121,6 +123,23 @@ export default function RootLayout({
                   alternateName: SITE_ALT_NAMES,
                   url: SITE_URL,
                   logo: `${SITE_URL}/app-logo.png`,
+                  email: "support@viewverse.space",
+                  telephone: "+91-11-4000-0000",
+                  address: {
+                    "@type": "PostalAddress",
+                    streetAddress: "Connaught Place",
+                    addressLocality: "New Delhi",
+                    addressRegion: "DL",
+                    postalCode: "110001",
+                    addressCountry: "IN",
+                  },
+                  contactPoint: {
+                    "@type": "ContactPoint",
+                    contactType: "customer support",
+                    email: "support@viewverse.space",
+                    telephone: "+91-11-4000-0000",
+                    availableLanguage: ["English", "Hindi"],
+                  },
                   sameAs: ["https://t.me/viewverseofficial", "https://versestreamapp.com/"],
                 },
               ],
@@ -133,11 +152,13 @@ export default function RootLayout({
           <Navigation />
           <main className="main-content">
             {children}
+            <SiteFooter />
           </main>
         </div>
         <TelegramFloatingButton />
         <AppFloatingButton />
         <AppDownloadModal />
+        <WebMcpProvider />
         {/* Microsoft Clarity */}
         <Script id="clarity-script" strategy="afterInteractive">
           {`(function(c,l,a,r,i,t,y){

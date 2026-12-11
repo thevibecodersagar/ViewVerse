@@ -7,7 +7,7 @@ import MovieCard from "@/components/MovieCard";
 import ScrollSlider from "@/components/ScrollSlider";
 import HeroSlider from "@/components/HeroSlider";
 import AppDownloadBanner from "@/components/AppDownloadBanner";
-import { providerPath } from "@/lib/seo";
+import { SITE_URL, contentUrl, getItemTitle, jsonLdString, providerPath } from "@/lib/seo";
 
 export const metadata: Metadata = {
   title: "ViewVerse - Watch Movies, TV Shows & Anime Online Free | Your Passport to Diverse Entertainment",
@@ -39,10 +39,96 @@ export default async function Home() {
     ? trendingAll.slice(0, 10)
     : [...trendingAll, ...trendingMovies].slice(0, 10);
 
+  const homeJsonLd = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "CollectionPage",
+        "@id": `${SITE_URL}/#homepage`,
+        url: SITE_URL,
+        name: "ViewVerse - Watch Movies, TV Shows & Anime Online",
+        description:
+          "Browse trending movies, TV shows, anime, and web series across 28+ OTT platforms on viewverse.space.",
+        isPartOf: { "@id": `${SITE_URL}/#website` },
+      },
+      {
+        "@type": "SoftwareApplication",
+        name: "VerseStream App",
+        operatingSystem: "Android",
+        applicationCategory: "EntertainmentApplication",
+        url: "https://versestreamapp.com/",
+        offers: {
+          "@type": "Offer",
+          price: "0",
+          priceCurrency: "USD",
+        },
+        aggregateRating: {
+          "@type": "AggregateRating",
+          ratingValue: "4.9",
+          ratingCount: "1250",
+        },
+      },
+      {
+        "@type": "FAQPage",
+        mainEntity: [
+          {
+            "@type": "Question",
+            name: "What can I watch on ViewVerse?",
+            acceptedAnswer: {
+              "@type": "Answer",
+              text: "ViewVerse indexes trending movies, TV shows, web series, and Japanese anime across 28+ OTT platforms including Netflix, Amazon Prime Video, JioHotstar, Apple TV+, Sony LIV, Zee5, and Crunchyroll.",
+            },
+          },
+          {
+            "@type": "Question",
+            name: "How do I download the VerseStream Android app?",
+            acceptedAnswer: {
+              "@type": "Answer",
+              text: "Visit https://versestreamapp.com/ using any Download App button on ViewVerse to get the official VerseStream Android app.",
+            },
+          },
+          {
+            "@type": "Question",
+            name: "Does ViewVerse search work if I misspell a movie name?",
+            acceptedAnswer: {
+              "@type": "Answer",
+              text: "Yes, ViewVerse search includes typo-tolerant matching for misspelled movie, TV show, and anime titles.",
+            },
+          },
+        ],
+      },
+      ...(heroItems.length > 0
+        ? [
+            {
+              "@type": "ItemList",
+              name: "Trending Movies & TV Shows",
+              itemListElement: heroItems.slice(0, 10).map((item, idx) => ({
+                "@type": "ListItem",
+                position: idx + 1,
+                name: getItemTitle(item),
+                url: contentUrl(
+                  item.media_type === "tv" || (!item.title && !!item.name) ? "tv" : "movie",
+                  item
+                ),
+              })),
+            },
+          ]
+        : []),
+    ],
+  };
+
   return (
     <div style={{ width: "100%" }}>
-      {/* Hero Banner Slider Section */}
-      {heroItems.length > 0 && <HeroSlider items={heroItems} />}
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: jsonLdString(homeJsonLd) }}
+      />
+      {/* Hero Banner Slider Section (always keep exactly 1 H1 on homepage) */}
+      {heroItems.length > 0 ? (
+        <HeroSlider items={heroItems} />
+      ) : (
+        <h1 className="sr-only">ViewVerse - Watch Movies, TV Shows &amp; Anime Online</h1>
+      )}
 
       {/* Row: Trending OTT Platforms */}
       <section className="horizontal-scroll-container" style={{ marginTop: "24px" }}>

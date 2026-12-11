@@ -122,11 +122,20 @@ function SearchContent() {
         <p style={{ color: "var(--text-secondary)" }}>Search from thousands of movies, TV shows, and anime</p>
       </div>
 
-      {/* Search Input Box */}
-      <div className="search-input-wrapper" style={{ marginBottom: "20px" }}>
+      {/* Search Input Box (WebMCP declarative tool form) */}
+      <form
+        className="search-input-wrapper"
+        style={{ marginBottom: "20px" }}
+        onSubmit={(e) => e.preventDefault()}
+        {...({
+          toolname: "search_viewverse",
+          tooldescription: "Search movies, TV shows, and anime on ViewVerse",
+        } as Record<string, string>)}
+      >
         <SearchIcon className="search-icon-inside" size={24} />
         <input
           type="text"
+          name="query"
           className="search-input"
           placeholder="Type movie, show, or anime name..."
           value={query}
@@ -138,7 +147,7 @@ function SearchContent() {
           }}
           autoFocus
         />
-      </div>
+      </form>
 
       {/* Category Filter Tabs */}
       <div style={{ display: "flex", flexWrap: "wrap", gap: "10px", marginBottom: "24px" }}>

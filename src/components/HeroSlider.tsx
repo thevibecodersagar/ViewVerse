@@ -123,7 +123,11 @@ export default function HeroSlider({ items }: HeroSliderProps) {
                 transition: "all 0.6s cubic-bezier(0.25, 0.8, 0.25, 1) 0.2s",
               }}
             >
-              <h1 className="hero-title">{title}</h1>
+              {idx === 0 ? (
+                <h1 className="hero-title">{title}</h1>
+              ) : (
+                <h2 className="hero-title">{title}</h2>
+              )}
               <div className="hero-meta">
                 {year && <span>{year}</span>}
                 {rating && (
