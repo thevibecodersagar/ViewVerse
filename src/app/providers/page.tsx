@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { OTT_PROVIDERS, getImageUrl } from "@/lib/tmdb";
+import { providerPath } from "@/lib/seo";
 
 export default function ProvidersPage() {
   return (
@@ -17,7 +18,7 @@ export default function ProvidersPage() {
         {OTT_PROVIDERS.map((prov) => (
           <Link
             key={prov.id}
-            href={`/provider/${prov.id}`}
+            href={providerPath(prov)}
             className="ott-card"
             style={{
               width: "100%",

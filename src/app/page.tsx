@@ -6,8 +6,8 @@ import { getTrending, getAnime, getMovies, getImageUrl, OTT_PROVIDERS } from "@/
 import MovieCard from "@/components/MovieCard";
 import ScrollSlider from "@/components/ScrollSlider";
 import HeroSlider from "@/components/HeroSlider";
-import BannerAdRow from "@/components/BannerAdRow";
 import AppDownloadBanner from "@/components/AppDownloadBanner";
+import { providerPath } from "@/lib/seo";
 
 export const metadata: Metadata = {
   title: "ViewVerse - Watch Movies, TV Shows & Anime Online Free | Your Passport to Diverse Entertainment",
@@ -56,7 +56,7 @@ export default async function Home() {
           {OTT_PROVIDERS.map((prov) => (
             <Link
               key={prov.id}
-              href={`/provider/${prov.id}`}
+              href={providerPath(prov)}
               className="ott-card"
               style={{
                 "--hover-glow": prov.brandColor,
@@ -78,8 +78,6 @@ export default async function Home() {
       {/* Featured VerseStream App Download Card */}
       <AppDownloadBanner variant="featured" />
 
-      <BannerAdRow />
-
       {/* Row 1: Trending Movies */}
       <section className="horizontal-scroll-container">
         <div className="row-header">
@@ -94,7 +92,6 @@ export default async function Home() {
           ))}
         </ScrollSlider>
       </section>
-      <BannerAdRow />
 
       {/* Row 2: Trending TV Shows */}
       <section className="horizontal-scroll-container">
@@ -110,7 +107,6 @@ export default async function Home() {
           ))}
         </ScrollSlider>
       </section>
-      <BannerAdRow />
 
       {/* Row 3: Trending Anime */}
       <section className="horizontal-scroll-container">
@@ -126,7 +122,6 @@ export default async function Home() {
           ))}
         </ScrollSlider>
       </section>
-      <BannerAdRow />
 
       {/* Row 4: Popular Action Movies */}
       <section className="horizontal-scroll-container">
@@ -139,7 +134,6 @@ export default async function Home() {
           ))}
         </ScrollSlider>
       </section>
-      <BannerAdRow />
     </div>
   );
 }

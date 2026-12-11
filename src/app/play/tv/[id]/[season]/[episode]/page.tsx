@@ -4,8 +4,9 @@ import { ArrowLeft } from "lucide-react";
 import { getDetails, getSeasonDetails } from "@/lib/tmdb";
 import TVEpisodePlayerLayout from "@/components/TVEpisodePlayerLayout";
 import MovieCard from "@/components/MovieCard";
-import BannerAdRow from "@/components/BannerAdRow";
 import AppDownloadBanner from "@/components/AppDownloadBanner";
+import { notFound } from "next/navigation";
+import { contentPath, contentSlug, parseContentId } from "@/lib/seo";
 
 interface TVPlayerPageProps {
   params: Promise<{
@@ -16,8 +17,10 @@ interface TVPlayerPageProps {
 }
 
 export async function generateMetadata({ params }: TVPlayerPageProps): Promise<Metadata> {
-  const { id, season, episode } = await params;
-  const show = await getDetails("tv", Number(id));
+  const { id: slugParam, season, episode } = await params;
+  const tvId = parseContentId(slugParam);
+  if (!tvId) return { title: "Not found", robots: { index: false } };
+  const show = await getDetails("tv", tvId);
   const title = show.name || show.original_name || "Untitled";
   return {
     title: `Watch ${title} S${season}E${episode} - Stream Online Free`,
@@ -27,8 +30,9 @@ export async function generateMetadata({ params }: TVPlayerPageProps): Promise<M
 }
 
 export default async function TVPlayerPage({ params }: TVPlayerPageProps) {
-  const { id, season, episode } = await params;
-  const tvId = Number(id);
+  const { id: slugParam, season, episode } = await params;
+  const tvId = parseContentId(slugParam);
+  if (!tvId) notFound();
   const seasonNum = Number(season);
   const episodeNum = Number(episode);
 
@@ -46,7 +50,7 @@ export default async function TVPlayerPage({ params }: TVPlayerPageProps) {
     <div className="player-page-container" style={{maxWidth: "1400px"}}>
       {/* Back to Show Page */}
       <div style={{ display: "flex", alignItems: "center", gap: "12px", marginBottom: "10px" }}>
-        <Link href={`/tv/${id}`} className="btn btn-secondary" style={{ padding: "8px 16px" }}>
+        <Link href={contentPath("tv", show)} className="btn btn-secondary" style={{ padding: "8px 16px" }}>
           <ArrowLeft size={16} />
           <span>Back to Series details</span>
         </Link>
@@ -55,6 +59,7 @@ export default async function TVPlayerPage({ params }: TVPlayerPageProps) {
       {/* Responsive player & episodes panel layout */}
       <TVEpisodePlayerLayout
         tvId={tvId}
+        slug={contentSlug(show)}
         showTitle={showTitle}
         seasons={seasonList}
         initialSeasonData={seasonData}
@@ -67,8 +72,6 @@ export default async function TVPlayerPage({ params }: TVPlayerPageProps) {
         <AppDownloadBanner variant="player" />
       </div>
 
-      <BannerAdRow />
-
       {/* Recommendations Section */}
       {recommendations.length > 0 && (
         <section style={{ marginTop: "40px" }}>
@@ -80,8 +83,6 @@ export default async function TVPlayerPage({ params }: TVPlayerPageProps) {
           </div>
         </section>
       )}
-
-      <BannerAdRow />
     </div>
   );
 }

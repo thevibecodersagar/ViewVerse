@@ -2,11 +2,12 @@ import type { Metadata } from "next";
 import { Analytics } from "@vercel/analytics/next";
 import "./globals.css";
 import Navigation from "@/components/Navigation";
-import AdBanner from "@/components/AdBanner";
 import TelegramFloatingButton from "@/components/TelegramFloatingButton";
 import AppDownloadModal from "@/components/AppDownloadModal";
 import AppFloatingButton from "@/components/AppFloatingButton";
 import Script from "next/script";
+import { SITE_ALT_NAMES, SITE_NAME, SITE_URL, jsonLdString } from "@/lib/seo";
+import { POPUNDER_SCRIPT_URL } from "@/lib/ads";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://viewverse.space"),
@@ -89,26 +90,40 @@ export default function RootLayout({
   return (
     <html lang="en">
       <head>
-        {/* JSON-LD Structured Data for Website */}
+        {/* JSON-LD Structured Data for Website & Organization */}
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{
-            __html: JSON.stringify({
+            __html: jsonLdString({
               "@context": "https://schema.org",
-              "@type": "WebSite",
-              name: "ViewVerse",
-              url: "https://viewverse.space",
-              description:
-                "Browse and stream trending movies, TV shows, anime and web series online for free.",
-              potentialAction: {
-                "@type": "SearchAction",
-                target: {
-                  "@type": "EntryPoint",
-                  urlTemplate:
-                    "https://viewverse.space/search?q={search_term_string}",
+              "@graph": [
+                {
+                  "@type": "WebSite",
+                  "@id": `${SITE_URL}/#website`,
+                  name: SITE_NAME,
+                  alternateName: SITE_ALT_NAMES,
+                  url: SITE_URL,
+                  description:
+                    "Browse and stream trending movies, TV shows, anime and web series online for free.",
+                  potentialAction: {
+                    "@type": "SearchAction",
+                    target: {
+                      "@type": "EntryPoint",
+                      urlTemplate: `${SITE_URL}/search?q={search_term_string}`,
+                    },
+                    "query-input": "required name=search_term_string",
+                  },
                 },
-                "query-input": "required name=search_term_string",
-              },
+                {
+                  "@type": "Organization",
+                  "@id": `${SITE_URL}/#organization`,
+                  name: SITE_NAME,
+                  alternateName: SITE_ALT_NAMES,
+                  url: SITE_URL,
+                  logo: `${SITE_URL}/app-logo.png`,
+                  sameAs: ["https://t.me/viewverseofficial", "https://versestreamapp.com/"],
+                },
+              ],
             }),
           }}
         />
@@ -118,7 +133,6 @@ export default function RootLayout({
           <Navigation />
           <main className="main-content">
             {children}
-            <AdBanner />
           </main>
         </div>
         <TelegramFloatingButton />
@@ -133,6 +147,13 @@ export default function RootLayout({
           })(window, document, "clarity", "script", "z4fa523ah3");`}
         </Script>
         <Analytics />
+        {/* Popunder Ad */}
+        <Script
+          id="popunder-ad-script"
+          src={POPUNDER_SCRIPT_URL}
+          data-cfasync="false"
+          strategy="afterInteractive"
+        />
       </body>
     </html>
   );

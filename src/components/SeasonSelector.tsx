@@ -6,10 +6,12 @@ import Link from "next/link";
 import Image from "next/image";
 import { Play } from "lucide-react";
 import { getSeasonDetails, Episode, getImageUrl } from "@/lib/tmdb";
+import { SMARTLINK_URL } from "@/lib/ads";
 import ScrollSlider from "@/components/ScrollSlider";
 
 interface SeasonSelectorProps {
   tvId: number;
+  slug?: string;
   seasons: {
     id: number;
     season_number: number;
@@ -19,7 +21,7 @@ interface SeasonSelectorProps {
   }[];
 }
 
-export default function SeasonSelector({ tvId, seasons }: SeasonSelectorProps) {
+export default function SeasonSelector({ tvId, slug, seasons }: SeasonSelectorProps) {
   const router = useRouter();
 
   // Filter out specials (season_number: 0) unless it is the only season
@@ -75,7 +77,7 @@ export default function SeasonSelector({ tvId, seasons }: SeasonSelectorProps) {
         <div className="episode-list">
           {episodes.map((episode) => {
             const thumbUrl = getImageUrl(episode.still_path, "w300");
-            const episodePath = `/play/tv/${tvId}/${activeSeason}/${episode.episode_number}`;
+            const episodePath = `/play/tv/${slug || tvId}/${activeSeason}/${episode.episode_number}`;
 
             return (
               <a
@@ -83,7 +85,7 @@ export default function SeasonSelector({ tvId, seasons }: SeasonSelectorProps) {
                 key={episode.id}
                 onClick={(e) => {
                   e.preventDefault();
-                  window.open("https://interventioncopiedloitering.com/ucx2qnm2?key=76291fbf1d15cbf95bf6d27764f47697", "_blank");
+                  window.open(SMARTLINK_URL, "_blank");
                   router.push(episodePath);
                 }}
               >

@@ -3,9 +3,9 @@
 import React, { useState, useEffect, useCallback, Suspense, Fragment } from "react";
 import { useSearchParams } from "next/navigation";
 import { Search as SearchIcon } from "lucide-react";
-import { searchMulti, searchMovies, searchTV, searchAnime, MovieOrShow } from "@/lib/tmdb";
+import { MovieOrShow } from "@/lib/tmdb";
+import { smartSearch, SearchKind } from "@/lib/fuzzySearch";
 import MovieCard from "@/components/MovieCard";
-import BannerAdRow from "@/components/BannerAdRow";
 
 function SearchContent() {
   const searchParams = useSearchParams();
@@ -19,6 +19,7 @@ function SearchContent() {
   const [page, setPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
   const [loadingMore, setLoadingMore] = useState(false);
+  const [correctedFrom, setCorrectedFrom] = useState<string | undefined>(undefined);
 
   // Sync state if search params change (e.g. from redirect)
   useEffect(() => {
@@ -49,24 +50,11 @@ function SearchContent() {
     }
 
     try {
-      let data;
-      if (type === "movie") {
-        data = await searchMovies(trimmedQuery, pageNum);
-      } else if (type === "tv") {
-        data = await searchTV(trimmedQuery, pageNum);
-      } else if (type === "anime") {
-        data = await searchAnime(trimmedQuery, pageNum);
-      } else {
-        // "all"
-        const rawData = await searchMulti(trimmedQuery, pageNum);
-        const filtered = rawData.results.filter(
-          (item) => item.media_type === "movie" || item.media_type === "tv"
-        );
-        data = { results: filtered, totalPages: rawData.totalPages };
-      }
+      const data = await smartSearch(trimmedQuery, type as SearchKind, pageNum);
 
       if (pageNum === 1) {
         setResults(data.results);
+        setCorrectedFrom(data.correctedFrom);
       } else {
         setResults((prev) => [...prev, ...data.results]);
       }
@@ -182,16 +170,14 @@ function SearchContent() {
         </div>
       ) : results.length > 0 ? (
         <>
+          {correctedFrom && (
+            <p style={{ color: "var(--text-secondary)", fontSize: "14px", marginBottom: "16px" }}>
+              Showing closest matches for <strong style={{ color: "var(--accent-cyan)" }}>&ldquo;{correctedFrom}&rdquo;</strong>
+            </p>
+          )}
           <div className="content-grid">
-            {results.map((item, index) => (
-              <Fragment key={item.id}>
-                <MovieCard key={item.id} item={item} type={item.media_type || "movie"} />
-                {(index + 1) % 15 === 0 && (
-                  <div style={{ gridColumn: "1 / -1" }}>
-                    <BannerAdRow />
-                  </div>
-                )}
-              </Fragment>
+            {results.map((item) => (
+              <MovieCard key={item.id} item={item} type={item.media_type || "movie"} />
             ))}
           </div>
 

@@ -5,6 +5,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { Play, Info, Star, ChevronLeft, ChevronRight } from "lucide-react";
 import { MovieOrShow, getImageUrl } from "@/lib/tmdb";
+import { contentPath, playPath as buildPlayPath } from "@/lib/seo";
 
 interface HeroSliderProps {
   items: MovieOrShow[];
@@ -81,8 +82,8 @@ export default function HeroSlider({ items }: HeroSliderProps) {
         const year = date ? new Date(date).getFullYear() : "";
         const rating = item.vote_average ? item.vote_average.toFixed(1) : "";
         const isTv = item.media_type === "tv" || (!item.title && !!item.name);
-        const detailPath = `/${isTv ? "tv" : "movie"}/${item.id}`;
-        const playPath = isTv ? `/play/tv/${item.id}/1/1` : `/play/movie/${item.id}`;
+        const detailPath = contentPath(isTv ? "tv" : "movie", item);
+        const playPath = buildPlayPath(isTv ? "tv" : "movie", item, 1, 1);
 
         return (
           <div

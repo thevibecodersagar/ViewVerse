@@ -5,46 +5,38 @@ import { getDetails, getImageUrl } from "@/lib/tmdb";
 import MovieCard from "@/components/MovieCard";
 import SeasonSelector from "@/components/SeasonSelector";
 import ScrollSlider from "@/components/ScrollSlider";
-import BannerAdRow from "@/components/BannerAdRow";
 import WatchInAppButton from "@/components/WatchInAppButton";
 import AppDownloadBanner from "@/components/AppDownloadBanner";
+import ContentSeoSection from "@/components/ContentSeoSection";
+import { notFound, permanentRedirect } from "next/navigation";
+import { contentSlug, parseContentId } from "@/lib/seo";
+import { buildContentMetadata } from "@/lib/contentSeo";
 
 interface TVPageProps {
   params: Promise<{ id: string }>;
 }
 
 export async function generateMetadata({ params }: TVPageProps): Promise<Metadata> {
-  const { id } = await params;
+  const { id: slugParam } = await params;
+  const id = parseContentId(slugParam);
+  if (!id) return { title: "TV Show not found", robots: { index: false } };
   const show = await getDetails("tv", id);
-  const title = show.name || show.original_name || "Untitled";
-  const year = show.first_air_date ? new Date(show.first_air_date).getFullYear() : "";
-  const genres = show.genres?.map((g) => g.name).join(", ") || "";
-  const posterUrl = show.poster_path
-    ? `https://image.tmdb.org/t/p/w500${show.poster_path}`
-    : undefined;
-
-  return {
-    title: `Watch ${title}${year ? ` (${year})` : ""} Online Free`,
-    description: show.overview
-      ? `${show.overview.slice(0, 155)}... Watch ${title} TV show online for free on ViewVerse. ${genres ? `Genres: ${genres}.` : ""} ${show.number_of_seasons ? `${show.number_of_seasons} Seasons.` : ""}`
-      : `Watch ${title} TV show online for free on ViewVerse. Stream all seasons and episodes.`,
-    keywords: [title, `watch ${title} online`, `${title} all seasons`, `${title} episodes`, genres, "free TV show streaming"].filter(Boolean),
-    openGraph: {
-      title: `${title}${year ? ` (${year})` : ""} - Watch Online Free | ViewVerse`,
-      description: show.overview?.slice(0, 200) || `Watch ${title} online for free.`,
-      url: `https://viewverse.space/tv/${id}`,
-      type: "video.tv_show",
-      images: posterUrl ? [{ url: posterUrl, width: 500, height: 750, alt: title }] : [],
-    },
-    alternates: { canonical: `https://viewverse.space/tv/${id}` },
-  };
+  return buildContentMetadata("tv", show);
 }
 
 export const revalidate = 3600; // Cache detailed page for 1 hour
 
 export default async function TVDetailPage({ params }: TVPageProps) {
-  const { id } = await params;
+  const { id: slugParam } = await params;
+  const id = parseContentId(slugParam);
+  if (!id) notFound();
   const show = await getDetails("tv", id);
+
+  // Enforce canonical "id-title-year" URL (e.g. /tv/1399 -> /tv/1399-game-of-thrones-2011)
+  const canonicalSlug = contentSlug(show);
+  if (decodeURIComponent(slugParam) !== canonicalSlug) {
+    permanentRedirect(`/tv/${canonicalSlug}`);
+  }
 
   const title = show.name || show.original_name || "Untitled";
   const releaseYear = show.first_air_date ? new Date(show.first_air_date).getFullYear() : "N/A";
@@ -79,7 +71,7 @@ export default async function TVDetailPage({ params }: TVPageProps) {
         <div className="detail-poster-container">
           <Image
             src={posterUrl}
-            alt={title}
+            alt={`${title} (${releaseYear}) TV show poster`}
             width={300}
             height={450}
             unoptimized
@@ -144,6 +136,9 @@ export default async function TVDetailPage({ params }: TVPageProps) {
         </div>
       </div>
 
+      {/* SEO: structured data + crawlable About block */}
+      <ContentSeoSection type="tv" details={show} />
+
       {/* Cast Carousel Section */}
       {cast.length > 0 && (
         <section style={{ marginBottom: "40px" }}>
@@ -172,12 +167,10 @@ export default async function TVDetailPage({ params }: TVPageProps) {
         </section>
       )}
 
-      <BannerAdRow />
-
       {/* Season & Episode Selector */}
       {show.seasons && show.seasons.length > 0 && (
         <section style={{ marginBottom: "40px" }}>
-          <SeasonSelector tvId={show.id} seasons={show.seasons} />
+          <SeasonSelector tvId={show.id} slug={canonicalSlug} seasons={show.seasons} />
         </section>
       )}
 
@@ -192,8 +185,6 @@ export default async function TVDetailPage({ params }: TVPageProps) {
           </div>
         </section>
       )}
-
-      <BannerAdRow />
     </div>
   );
 }

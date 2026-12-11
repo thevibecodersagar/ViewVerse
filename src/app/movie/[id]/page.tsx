@@ -5,47 +5,39 @@ import { Play, Star, Calendar, Clock, Globe } from "lucide-react";
 import { getDetails, getImageUrl } from "@/lib/tmdb";
 import MovieCard from "@/components/MovieCard";
 import ScrollSlider from "@/components/ScrollSlider";
-import BannerAdRow from "@/components/BannerAdRow";
 import PlayButton from "@/components/PlayButton";
 import WatchInAppButton from "@/components/WatchInAppButton";
 import AppDownloadBanner from "@/components/AppDownloadBanner";
+import ContentSeoSection from "@/components/ContentSeoSection";
+import { notFound, permanentRedirect } from "next/navigation";
+import { contentSlug, parseContentId } from "@/lib/seo";
+import { buildContentMetadata } from "@/lib/contentSeo";
 
 interface MoviePageProps {
   params: Promise<{ id: string }>;
 }
 
 export async function generateMetadata({ params }: MoviePageProps): Promise<Metadata> {
-  const { id } = await params;
+  const { id: slugParam } = await params;
+  const id = parseContentId(slugParam);
+  if (!id) return { title: "Movie not found", robots: { index: false } };
   const movie = await getDetails("movie", id);
-  const title = movie.title || movie.original_title || "Untitled";
-  const year = movie.release_date ? new Date(movie.release_date).getFullYear() : "";
-  const genres = movie.genres?.map((g) => g.name).join(", ") || "";
-  const posterUrl = movie.poster_path
-    ? `https://image.tmdb.org/t/p/w500${movie.poster_path}`
-    : undefined;
-
-  return {
-    title: `Watch ${title}${year ? ` (${year})` : ""} Online Free`,
-    description: movie.overview
-      ? `${movie.overview.slice(0, 155)}... Watch ${title} online for free on ViewVerse. ${genres ? `Genres: ${genres}.` : ""}`
-      : `Watch ${title} online for free on ViewVerse. Stream now in HD.`,
-    keywords: [title, `watch ${title} online`, `${title} full movie`, genres, `${title} ${year}`, "free movie streaming"].filter(Boolean),
-    openGraph: {
-      title: `${title}${year ? ` (${year})` : ""} - Watch Online Free | ViewVerse`,
-      description: movie.overview?.slice(0, 200) || `Watch ${title} online for free.`,
-      url: `https://viewverse.space/movie/${id}`,
-      type: "video.movie",
-      images: posterUrl ? [{ url: posterUrl, width: 500, height: 750, alt: title }] : [],
-    },
-    alternates: { canonical: `https://viewverse.space/movie/${id}` },
-  };
+  return buildContentMetadata("movie", movie);
 }
 
 export const revalidate = 3600; // Cache detailed page for 1 hour
 
 export default async function MovieDetailPage({ params }: MoviePageProps) {
-  const { id } = await params;
+  const { id: slugParam } = await params;
+  const id = parseContentId(slugParam);
+  if (!id) notFound();
   const movie = await getDetails("movie", id);
+
+  // Enforce canonical "id-title-year" URL (e.g. /movie/550 -> /movie/550-fight-club-1999)
+  const canonicalSlug = contentSlug(movie);
+  if (decodeURIComponent(slugParam) !== canonicalSlug) {
+    permanentRedirect(`/movie/${canonicalSlug}`);
+  }
 
   const title = movie.title || movie.original_title || "Untitled";
   const releaseYear = movie.release_date ? new Date(movie.release_date).getFullYear() : "N/A";
@@ -80,7 +72,7 @@ export default async function MovieDetailPage({ params }: MoviePageProps) {
         <div className="detail-poster-container">
           <Image
             src={posterUrl}
-            alt={title}
+            alt={`${title} (${releaseYear}) movie poster`}
             width={300}
             height={450}
             unoptimized
@@ -135,7 +127,7 @@ export default async function MovieDetailPage({ params }: MoviePageProps) {
 
           {/* Action Buttons: Play on Web & Watch in App */}
           <div style={{ marginTop: "18px", display: "flex", flexWrap: "wrap", gap: "12px", alignItems: "center" }}>
-            <PlayButton movieId={movie.id} />
+            <PlayButton movieId={movie.id} slug={canonicalSlug} />
             <WatchInAppButton label="Watch in App (4K)" />
           </div>
 
@@ -145,6 +137,9 @@ export default async function MovieDetailPage({ params }: MoviePageProps) {
           </div>
         </div>
       </div>
+
+      {/* SEO: structured data + crawlable About block */}
+      <ContentSeoSection type="movie" details={movie} />
 
       {/* Cast Carousel Section */}
       {cast.length > 0 && (
@@ -174,8 +169,6 @@ export default async function MovieDetailPage({ params }: MoviePageProps) {
         </section>
       )}
 
-      <BannerAdRow />
-
       {/* More Recommendations */}
       {recommendations.length > 0 && (
         <section style={{ marginTop: "40px" }}>
@@ -187,8 +180,6 @@ export default async function MovieDetailPage({ params }: MoviePageProps) {
           </div>
         </section>
       )}
-
-      <BannerAdRow />
     </div>
   );
 }

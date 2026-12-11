@@ -2,28 +2,30 @@
 
 import { useRouter } from "next/navigation";
 import { Play } from "lucide-react";
+import { SMARTLINK_URL } from "@/lib/ads";
 
 interface PlayButtonProps {
   movieId: number;
+  slug?: string;
 }
 
-export default function PlayButton({ movieId }: PlayButtonProps) {
+export default function PlayButton({ movieId, slug }: PlayButtonProps) {
   const router = useRouter();
 
   const handleClick = (e: React.MouseEvent) => {
     e.preventDefault();
 
     // Open Smartlink ad in new tab
-    window.open("https://interventioncopiedloitering.com/ucx2qnm2?key=76291fbf1d15cbf95bf6d27764f47697", "_blank");
+    window.open(SMARTLINK_URL, "_blank");
 
     // Route background tab to video player page
-    router.push(`/play/movie/${movieId}`);
+    router.push(`/play/movie/${slug || movieId}`);
   };
 
   return (
-    <button 
-      onClick={handleClick} 
-      className="btn btn-primary" 
+    <button
+      onClick={handleClick}
+      className="btn btn-primary"
       style={{ padding: "14px 40px", border: "none", cursor: "pointer" }}
     >
       <Play size={20} fill="currentColor" />

@@ -1195,180 +1195,6 @@ a {
   }
 }
 
-/* Premium Glassmorphic Upcoming Ad Banner */
-.upcoming-ad-banner {
-  background: linear-gradient(135deg, rgba(255, 0, 128, 0.12) 0%, rgba(0, 242, 254, 0.12) 100%);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border: 1px solid rgba(0, 242, 254, 0.25);
-  border-radius: 20px;
-  padding: 18px 24px;
-  margin-top: 28px;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  align-items: center;
-  gap: 16px;
-  cursor: pointer;
-  transition: all 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
-  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4), inset 0 0 16px rgba(0, 242, 254, 0.05);
-  position: relative;
-  overflow: hidden;
-}
-
-.upcoming-ad-banner::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: -100%;
-  width: 50%;
-  height: 100%;
-  background: linear-gradient(
-    to right,
-    rgba(255, 255, 255, 0) 0%,
-    rgba(0, 242, 254, 0.15) 50%,
-    rgba(255, 255, 255, 0) 100%
-  );
-  transform: skewX(-25deg);
-  transition: 0.75s;
-}
-
-.upcoming-ad-banner:hover {
-  transform: translateY(-4px);
-  border-color: rgba(255, 0, 128, 0.5);
-  box-shadow: 0 12px 40px rgba(255, 0, 128, 0.15), 0 0 15px rgba(0, 242, 254, 0.25);
-}
-
-.upcoming-ad-banner:hover::before {
-  left: 150%;
-}
-
-.ad-badge {
-  background: linear-gradient(90deg, #ff007f, #7928ca);
-  color: #ffffff;
-  font-size: 11px;
-  font-weight: 800;
-  padding: 4px 10px;
-  border-radius: 20px;
-  letter-spacing: 1.5px;
-  text-shadow: 0 2px 4px rgba(0,0,0,0.5);
-  box-shadow: 0 4px 10px rgba(255, 0, 127, 0.3);
-  display: inline-block;
-  margin-bottom: 8px;
-}
-
-.ad-content {
-  text-align: center;
-  flex: 1;
-}
-
-.ad-title-container {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  align-items: center;
-  gap: 12px;
-  margin-top: 4px;
-}
-
-.ad-movie-tag {
-  color: var(--text-primary);
-  font-size: 15px;
-  font-weight: 700;
-  letter-spacing: 0.5px;
-  background: rgba(255, 255, 255, 0.05);
-  padding: 6px 12px;
-  border-radius: 10px;
-  border: 1px solid rgba(255, 255, 255, 0.05);
-  box-shadow: inset 0 0 8px rgba(255, 255, 255, 0.02);
-  transition: all 0.3s;
-}
-
-.upcoming-ad-banner:hover .ad-movie-tag {
-  background: rgba(0, 242, 254, 0.05);
-  border-color: rgba(0, 242, 254, 0.1);
-  color: var(--accent-cyan);
-}
-
-.ad-btn {
-  background: linear-gradient(90deg, #00f2fe, #4facfe);
-  color: #000000;
-  border: none;
-  font-size: 13px;
-  font-weight: 800;
-  padding: 10px 22px;
-  border-radius: 30px;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  box-shadow: 0 4px 15px rgba(0, 242, 254, 0.4);
-  cursor: pointer;
-  transition: all 0.3s;
-  letter-spacing: 0.5px;
-  white-space: nowrap;
-}
-
-.upcoming-ad-banner:hover .ad-btn {
-  background: linear-gradient(90deg, #ff007f, #7928ca);
-  color: #ffffff;
-  box-shadow: 0 4px 15px rgba(255, 0, 127, 0.4);
-  transform: scale(1.05);
-}
-
-@media (min-width: 769px) {
-  .upcoming-ad-banner {
-    flex-direction: row;
-    padding: 16px 32px;
-    text-align: left;
-    gap: 24px;
-  }
-  .ad-content {
-    text-align: left;
-  }
-  .ad-title-container {
-    justify-content: flex-start;
-  }
-}
-
-/* 320x50 Banner Ads Row Styling */
-.banner-ad-row-container {
-  display: flex;
-  gap: 16px;
-  justify-content: center;
-  align-items: center;
-  width: 100%;
-  margin: 20px 0;
-}
-
-.banner-ad-box {
-  width: 320px;
-  height: 50px;
-  border-radius: 6px;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  overflow: hidden;
-  box-shadow: 0 4px 15px rgba(0,0,0,0.25);
-  background: rgba(13, 10, 27, 0.4);
-  border: 1px solid rgba(255, 255, 255, 0.05);
-  transition: transform 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
-}
-
-.banner-ad-box:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 6px 20px rgba(0, 242, 254, 0.15);
-}
-
-.desktop-only-ad {
-  display: none;
-}
-
-@media (min-width: 769px) {
-.desktop-only-ad {
-    display: flex;
-  }
-}
-
 /* Telegram Floating Button */
 .telegram-floating-btn {
   position: fixed;
@@ -2341,4 +2167,30 @@ a {
 
 .mobile-header-app-btn:active {
   transform: scale(0.96);
+}
+
+/* SEO About & Alternate Titles Block */
+.content-seo-about {
+  margin: 0 0 36px;
+  padding: 18px 22px;
+  background: rgba(255, 255, 255, 0.025);
+  border: 1px solid var(--glass-border);
+  border-radius: 14px;
+  color: var(--text-secondary);
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+.content-seo-about .detail-section-title {
+  margin-bottom: 8px;
+}
+
+.content-seo-aka {
+  margin-top: 10px;
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.content-seo-aka strong {
+  color: var(--text-secondary);
 }

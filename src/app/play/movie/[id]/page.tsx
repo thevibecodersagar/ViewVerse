@@ -4,15 +4,18 @@ import { ArrowLeft, Star, Film } from "lucide-react";
 import { getDetails } from "@/lib/tmdb";
 import StreamingPlayer from "@/components/StreamingPlayer";
 import MovieCard from "@/components/MovieCard";
-import BannerAdRow from "@/components/BannerAdRow";
 import AppDownloadBanner from "@/components/AppDownloadBanner";
+import { notFound } from "next/navigation";
+import { contentPath, parseContentId } from "@/lib/seo";
 
 interface MoviePlayerPageProps {
   params: Promise<{ id: string }>;
 }
 
 export async function generateMetadata({ params }: MoviePlayerPageProps): Promise<Metadata> {
-  const { id } = await params;
+  const { id: slugParam } = await params;
+  const id = parseContentId(slugParam);
+  if (!id) return { title: "Not found", robots: { index: false } };
   const movie = await getDetails("movie", id);
   const title = movie.title || movie.original_title || "Untitled";
   return {
@@ -23,7 +26,9 @@ export async function generateMetadata({ params }: MoviePlayerPageProps): Promis
 }
 
 export default async function MoviePlayerPage({ params }: MoviePlayerPageProps) {
-  const { id } = await params;
+  const { id: slugParam } = await params;
+  const id = parseContentId(slugParam);
+  if (!id) notFound();
   const movie = await getDetails("movie", id);
 
   const title = movie.title || movie.original_title || "Untitled";
@@ -36,7 +41,7 @@ export default async function MoviePlayerPage({ params }: MoviePlayerPageProps) 
     <div className="player-page-container">
       {/* Back to Details Row */}
       <div style={{ display: "flex", alignItems: "center", gap: "12px", marginBottom: "10px" }}>
-        <Link href={`/movie/${id}`} className="btn btn-secondary" style={{ padding: "8px 16px" }}>
+        <Link href={contentPath("movie", movie)} className="btn btn-secondary" style={{ padding: "8px 16px" }}>
           <ArrowLeft size={16} />
           <span>Back to Details</span>
         </Link>
@@ -71,8 +76,6 @@ export default async function MoviePlayerPage({ params }: MoviePlayerPageProps) 
         </div>
       </div>
 
-      <BannerAdRow />
-
       {/* Recommendations Section */}
       {recommendations.length > 0 && (
         <section style={{ marginTop: "40px" }}>
@@ -84,8 +87,6 @@ export default async function MoviePlayerPage({ params }: MoviePlayerPageProps) 
           </div>
         </section>
       )}
-
-      <BannerAdRow />
     </div>
   );
 }

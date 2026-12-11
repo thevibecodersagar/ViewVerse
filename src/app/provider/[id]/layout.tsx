@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
+import { permanentRedirect } from "next/navigation";
 import { OTT_PROVIDERS } from "@/lib/tmdb";
+import { parseContentId, providerPath, providerSlug, providerUrl } from "@/lib/seo";
 
 interface ProviderLayoutProps {
   children: React.ReactNode;
@@ -7,23 +9,31 @@ interface ProviderLayoutProps {
 }
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
-  const { id } = await params;
-  const provider = OTT_PROVIDERS.find((p) => p.id === Number(id));
+  const { id: slugParam } = await params;
+  const id = parseContentId(slugParam);
+  const provider = id ? OTT_PROVIDERS.find((p) => p.id === id) : undefined;
   const name = provider?.name || "OTT Platform";
+  const canonical = provider ? providerUrl(provider) : `https://viewverse.space/provider/${slugParam}`;
 
   return {
-    title: `${name} - Browse Movies & TV Shows on ${name}`,
-    description: `Browse and discover movies, TV shows, and anime available on ${name}. Filter by genre, year, and rating. Stream content from ${name} on ViewVerse.`,
-    keywords: [name, `${name} movies`, `${name} TV shows`, `${name} streaming`, "OTT platform"],
-    alternates: { canonical: `https://viewverse.space/provider/${id}` },
+    title: `${name} - Watch Movies, TV Shows & Web Series on ${name}`,
+    description: `Browse and watch trending movies, TV shows, and anime streaming on ${name}. Filter by genre, year, and rating on ViewVerse.`,
+    keywords: [name, `${name} movies`, `${name} TV shows`, `${name} web series`, `${name} streaming`, "OTT platform"],
+    alternates: { canonical },
     openGraph: {
       title: `${name} - Movies & TV Shows | ViewVerse`,
       description: `Discover movies, TV shows, and anime on ${name}. Stream now on ViewVerse.`,
-      url: `https://viewverse.space/provider/${id}`,
+      url: canonical,
     },
   };
 }
 
-export default function ProviderLayout({ children }: ProviderLayoutProps) {
+export default async function ProviderLayout({ children, params }: ProviderLayoutProps) {
+  const { id: slugParam } = await params;
+  const id = parseContentId(slugParam);
+  const provider = id ? OTT_PROVIDERS.find((p) => p.id === id) : undefined;
+  if (provider && decodeURIComponent(slugParam) !== providerSlug(provider)) {
+    permanentRedirect(providerPath(provider));
+  }
   return <>{children}</>;
 }

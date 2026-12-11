@@ -102,10 +102,23 @@ export interface DetailResponse extends MovieOrShow {
   languages: string[];
   credits?: {
     cast: CastMember[];
+    crew?: { id: number; name: string; job: string }[];
   };
   recommendations?: {
     results: MovieOrShow[];
   };
+  imdb_id?: string | null;
+  external_ids?: { imdb_id?: string | null };
+  alternative_titles?: {
+    titles?: { title: string; iso_3166_1: string }[];
+    results?: { title: string; iso_3166_1: string }[];
+  };
+  videos?: {
+    results: { key: string; site: string; type: string; name: string; published_at?: string; official?: boolean }[];
+  };
+  created_by?: { id: number; name: string }[];
+  production_countries?: { iso_3166_1: string; name: string }[];
+  spoken_languages?: { english_name: string; iso_639_1: string }[];
 }
 
 export interface Episode {
@@ -295,7 +308,7 @@ export async function getAnime(filters: {
 
 export async function getDetails(type: "movie" | "tv", id: string | number) {
   const data = await fetchFromTMDB(`/${type}/${id}`, {
-    append_to_response: "credits,recommendations,videos",
+    append_to_response: "credits,recommendations,videos,alternative_titles,external_ids",
   });
   return data as DetailResponse;
 }

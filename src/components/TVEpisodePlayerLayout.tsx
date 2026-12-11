@@ -9,6 +9,7 @@ import StreamingPlayer from "@/components/StreamingPlayer";
 
 interface TVEpisodePlayerLayoutProps {
   tvId: number;
+  slug?: string;
   showTitle: string;
   seasons: {
     id: number;
@@ -24,6 +25,7 @@ interface TVEpisodePlayerLayoutProps {
 
 export default function TVEpisodePlayerLayout({
   tvId,
+  slug,
   showTitle,
   seasons,
   initialSeasonData,
@@ -78,7 +80,7 @@ export default function TVEpisodePlayerLayout({
 
   const handleEpisodeSelect = (episodeNum: number) => {
     // Navigate to the player URL for the selected episode
-    router.push(`/play/tv/${tvId}/${selectedSeason}/${episodeNum}`);
+    router.push(`/play/tv/${slug || tvId}/${selectedSeason}/${episodeNum}`);
   };
 
   return (

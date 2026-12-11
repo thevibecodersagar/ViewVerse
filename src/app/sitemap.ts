@@ -1,107 +1,151 @@
 import type { MetadataRoute } from "next";
-import { getTrending, getAnime, OTT_PROVIDERS } from "@/lib/tmdb";
-
-const BASE_URL = "https://viewverse.space";
+import {
+  getTrending,
+  getMovies,
+  getTVShows,
+  getAnime,
+  OTT_PROVIDERS,
+  MovieOrShow,
+  TMDB_IMAGE_BASE,
+} from "@/lib/tmdb";
+import { SITE_URL, contentUrl, providerUrl, ContentType } from "@/lib/seo";
 
 export const revalidate = 3600; // Regenerate sitemap every hour
 
+const MAX_CONTENT_URLS = 2000;
+const BATCH_SIZE = 25;
+const TIME_BUDGET_MS = 25000;
+
+function toEntry(
+  type: ContentType,
+  item: MovieOrShow,
+  priority: number,
+  changeFrequency: "daily" | "weekly"
+): MetadataRoute.Sitemap[number] {
+  const images: string[] = [];
+  if (item.poster_path) images.push(`${TMDB_IMAGE_BASE}/w500${item.poster_path}`);
+  if (item.backdrop_path) images.push(`${TMDB_IMAGE_BASE}/w1280${item.backdrop_path}`);
+
+  const releaseDate = item.release_date || item.first_air_date;
+  const parsedDate = releaseDate ? new Date(releaseDate) : null;
+  const lastModified =
+    parsedDate && !Number.isNaN(parsedDate.getTime()) && parsedDate <= new Date()
+      ? parsedDate
+      : new Date();
+
+  return {
+    url: contentUrl(type, item),
+    lastModified,
+    changeFrequency,
+    priority,
+    ...(images.length ? { images } : {}),
+  };
+}
+
+interface FetchJob {
+  kind: ContentType;
+  priority: number;
+  freq: "daily" | "weekly";
+  run: () => Promise<MovieOrShow[] | { results: MovieOrShow[] }>;
+}
+
+function pageJobs(
+  count: number,
+  kind: ContentType,
+  priority: number,
+  freq: "daily" | "weekly",
+  fetcher: (page: number) => Promise<{ results: MovieOrShow[] }>
+): FetchJob[] {
+  return Array.from({ length: count }, (_, idx) => ({
+    kind,
+    priority,
+    freq,
+    run: () => fetcher(idx + 1),
+  }));
+}
+
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  // Static pages
+  const now = new Date();
+
   const staticPages: MetadataRoute.Sitemap = [
-    {
-      url: BASE_URL,
-      lastModified: new Date(),
-      changeFrequency: "daily",
-      priority: 1.0,
-    },
-    {
-      url: `${BASE_URL}/movies`,
-      lastModified: new Date(),
-      changeFrequency: "daily",
-      priority: 0.9,
-    },
-    {
-      url: `${BASE_URL}/tv-shows`,
-      lastModified: new Date(),
-      changeFrequency: "daily",
-      priority: 0.9,
-    },
-    {
-      url: `${BASE_URL}/anime`,
-      lastModified: new Date(),
-      changeFrequency: "daily",
-      priority: 0.9,
-    },
-    {
-      url: `${BASE_URL}/providers`,
-      lastModified: new Date(),
-      changeFrequency: "weekly",
-      priority: 0.8,
-    },
-    {
-      url: `${BASE_URL}/search`,
-      lastModified: new Date(),
-      changeFrequency: "weekly",
-      priority: 0.7,
-    },
+    { url: SITE_URL, lastModified: now, changeFrequency: "daily", priority: 1.0 },
+    { url: `${SITE_URL}/movies`, lastModified: now, changeFrequency: "daily", priority: 0.9 },
+    { url: `${SITE_URL}/tv-shows`, lastModified: now, changeFrequency: "daily", priority: 0.9 },
+    { url: `${SITE_URL}/anime`, lastModified: now, changeFrequency: "daily", priority: 0.9 },
+    { url: `${SITE_URL}/providers`, lastModified: now, changeFrequency: "weekly", priority: 0.8 },
+    { url: `${SITE_URL}/search`, lastModified: now, changeFrequency: "weekly", priority: 0.7 },
   ];
 
-  // OTT Provider pages
   const providerPages: MetadataRoute.Sitemap = OTT_PROVIDERS.map((provider) => ({
-    url: `${BASE_URL}/provider/${provider.id}`,
-    lastModified: new Date(),
-    changeFrequency: "weekly" as const,
-    priority: 0.7,
+    url: providerUrl(provider),
+    lastModified: now,
+    changeFrequency: "weekly",
+    priority: 0.75,
   }));
 
-  // Fetch trending content for dynamic URLs
-  let trendingMoviePages: MetadataRoute.Sitemap = [];
-  let trendingTVPages: MetadataRoute.Sitemap = [];
-  let trendingAnimePages: MetadataRoute.Sitemap = [];
+  const jobs: FetchJob[] = [
+    // Trending daily & weekly
+    { kind: "movie", priority: 0.95, freq: "daily", run: () => getTrending("movie", "day") },
+    { kind: "movie", priority: 0.9, freq: "daily", run: () => getTrending("movie", "week") },
+    { kind: "tv", priority: 0.95, freq: "daily", run: () => getTrending("tv", "day") },
+    { kind: "tv", priority: 0.9, freq: "daily", run: () => getTrending("tv", "week") },
 
-  try {
-    const [trendingMovies, trendingTV, trendingAnime] = await Promise.all([
-      getTrending("movie", "week"),
-      getTrending("tv", "week"),
-      getAnime(),
-    ]);
+    // Popular & highly searched movies (25 + 15 = 40 pages = 800 movies)
+    ...pageJobs(25, "movie", 0.85, "daily", (page) => getMovies({ page, sortBy: "popularity.desc" })),
+    ...pageJobs(15, "movie", 0.8, "weekly", (page) => getMovies({ page, sortBy: "vote_count.desc" })),
 
-    trendingMoviePages = trendingMovies.slice(0, 20).map((movie) => ({
-      url: `${BASE_URL}/movie/${movie.id}`,
-      lastModified: new Date(),
-      changeFrequency: "daily" as const,
-      priority: 0.8,
-    }));
+    // Indian & regional hits (Hindi, Tamil, Telugu, Korean)
+    ...pageJobs(10, "movie", 0.85, "daily", (page) => getMovies({ page, language: "hi", sortBy: "popularity.desc" })),
+    ...pageJobs(3, "movie", 0.8, "weekly", (page) => getMovies({ page, language: "ta", sortBy: "popularity.desc" })),
+    ...pageJobs(3, "movie", 0.8, "weekly", (page) => getMovies({ page, language: "te", sortBy: "popularity.desc" })),
+    ...pageJobs(3, "movie", 0.8, "weekly", (page) => getMovies({ page, language: "ko", sortBy: "popularity.desc" })),
 
-    trendingTVPages = trendingTV.slice(0, 20).map((show) => ({
-      url: `${BASE_URL}/tv/${show.id}`,
-      lastModified: new Date(),
-      changeFrequency: "daily" as const,
-      priority: 0.8,
-    }));
+    // Popular & highly searched TV shows (25 + 10 = 35 pages = 700 shows)
+    ...pageJobs(25, "tv", 0.85, "daily", (page) => getTVShows({ page, sortBy: "popularity.desc" })),
+    ...pageJobs(10, "tv", 0.8, "weekly", (page) => getTVShows({ page, sortBy: "vote_count.desc" })),
 
-    trendingAnimePages = trendingAnime.results.slice(0, 20).map((anime) => ({
-      url: `${BASE_URL}/tv/${anime.id}`,
-      lastModified: new Date(),
-      changeFrequency: "daily" as const,
-      priority: 0.8,
-    }));
-  } catch (error) {
-    console.error("Error fetching trending content for sitemap:", error);
+    // Anime & K-dramas (10 + 5 = 15 pages = 300 shows)
+    ...pageJobs(10, "tv", 0.85, "daily", (page) => getAnime({ page, sortBy: "popularity.desc" })),
+    ...pageJobs(5, "tv", 0.8, "weekly", (page) => getTVShows({ page, language: "ko", sortBy: "popularity.desc" })),
+  ];
+
+  const movieMap = new Map<number, MetadataRoute.Sitemap[number]>();
+  const tvMap = new Map<number, MetadataRoute.Sitemap[number]>();
+
+  const startedAt = Date.now();
+
+  // Run in batches to keep TMDB concurrency healthy and stay well under Next.js 60s static timeout
+  for (let i = 0; i < jobs.length; i += BATCH_SIZE) {
+    if (movieMap.size + tvMap.size >= MAX_CONTENT_URLS) break;
+    if (Date.now() - startedAt > TIME_BUDGET_MS) break;
+
+    const batch = jobs.slice(i, i + BATCH_SIZE);
+    const settled = await Promise.allSettled(batch.map((job) => job.run()));
+
+    let batchSuccesses = 0;
+    settled.forEach((res, idx) => {
+      if (res.status !== "fulfilled") return;
+      batchSuccesses++;
+      const job = batch[idx];
+      const items = Array.isArray(res.value) ? res.value : res.value.results || [];
+      const targetMap = job.kind === "movie" ? movieMap : tvMap;
+
+      for (const item of items) {
+        if (movieMap.size + tvMap.size >= MAX_CONTENT_URLS) break;
+        if (!targetMap.has(item.id)) {
+          targetMap.set(item.id, toEntry(job.kind, item, job.priority, job.freq));
+        }
+      }
+    });
+
+    // Fail fast if TMDB is unreachable on this network
+    if (i === 0 && batchSuccesses === 0) break;
   }
-
-  // Deduplicate TV and anime URLs (anime are also TV type)
-  const allTVUrls = new Map<string, MetadataRoute.Sitemap[number]>();
-  [...trendingTVPages, ...trendingAnimePages].forEach((entry) => {
-    if (!allTVUrls.has(entry.url)) {
-      allTVUrls.set(entry.url, entry);
-    }
-  });
 
   return [
     ...staticPages,
     ...providerPages,
-    ...trendingMoviePages,
-    ...Array.from(allTVUrls.values()),
+    ...Array.from(movieMap.values()),
+    ...Array.from(tvMap.values()),
   ];
 }
