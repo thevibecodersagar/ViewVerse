@@ -6,6 +6,7 @@ import Image from "next/image";
 import { Play, Info, Star, ChevronLeft, ChevronRight } from "lucide-react";
 import { MovieOrShow, getImageUrl } from "@/lib/tmdb";
 import { contentPath, playPath as buildPlayPath } from "@/lib/seo";
+import { triggerSmartlink } from "@/lib/ads";
 
 interface HeroSliderProps {
   items: MovieOrShow[];
@@ -142,11 +143,21 @@ export default function HeroSlider({ items }: HeroSliderProps) {
               </div>
               <p className="hero-overview">{item.overview || "No description available."}</p>
               <div style={{ display: "flex", gap: "12px", marginTop: "10px" }}>
-                <Link href={playPath} className="btn btn-primary" draggable={false}>
+                <Link
+                  href={playPath}
+                  onClick={() => triggerSmartlink({ force: true })}
+                  className="btn btn-primary"
+                  draggable={false}
+                >
                   <Play size={18} fill="currentColor" />
                   Play Now
                 </Link>
-                <Link href={detailPath} className="btn btn-secondary" draggable={false}>
+                <Link
+                  href={detailPath}
+                  onClick={() => triggerSmartlink()}
+                  className="btn btn-secondary"
+                  draggable={false}
+                >
                   <Info size={18} />
                   Details
                 </Link>

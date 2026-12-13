@@ -7,7 +7,8 @@ import MovieCard from "@/components/MovieCard";
 import ScrollSlider from "@/components/ScrollSlider";
 import HeroSlider from "@/components/HeroSlider";
 import AppDownloadBanner from "@/components/AppDownloadBanner";
-import { SITE_URL, contentUrl, getItemTitle, jsonLdString, providerPath } from "@/lib/seo";
+import OttProviderCard from "@/components/OttProviderCard";
+import { SITE_URL, contentUrl, getItemTitle, jsonLdString } from "@/lib/seo";
 
 export const metadata: Metadata = {
   title: "ViewVerse - Watch Movies, TV Shows & Anime Online Free | Your Passport to Diverse Entertainment",
@@ -140,23 +141,7 @@ export default async function Home() {
         </div>
         <ScrollSlider>
           {OTT_PROVIDERS.map((prov) => (
-            <Link
-              key={prov.id}
-              href={providerPath(prov)}
-              className="ott-card"
-              style={{
-                "--hover-glow": prov.brandColor,
-              } as React.CSSProperties}
-              draggable={false}
-            >
-              <img
-                src={getImageUrl(prov.logo, "w200")}
-                alt={prov.name}
-                className="ott-logo-img"
-                draggable={false}
-              />
-              <span className="ott-card-name">{prov.name}</span>
-            </Link>
+            <OttProviderCard key={prov.id} provider={prov} size="slider" />
           ))}
         </ScrollSlider>
       </section>

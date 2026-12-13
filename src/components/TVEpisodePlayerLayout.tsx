@@ -6,6 +6,7 @@ import Image from "next/image";
 import { Play, Tv, List, ChevronRight } from "lucide-react";
 import { getSeasonDetails, Episode, getImageUrl, SeasonDetail } from "@/lib/tmdb";
 import StreamingPlayer from "@/components/StreamingPlayer";
+import { triggerSmartlink } from "@/lib/ads";
 
 interface TVEpisodePlayerLayoutProps {
   tvId: number;
@@ -79,6 +80,7 @@ export default function TVEpisodePlayerLayout({
   const currentEpOverview = currentPlayingEpisode?.overview || "No overview description available for this episode.";
 
   const handleEpisodeSelect = (episodeNum: number) => {
+    triggerSmartlink({ force: true });
     // Navigate to the player URL for the selected episode
     router.push(`/play/tv/${slug || tvId}/${selectedSeason}/${episodeNum}`);
   };
@@ -124,7 +126,10 @@ export default function TVEpisodePlayerLayout({
             className="filter-select"
             style={{ width: "100%", padding: "10px 14px" }}
             value={selectedSeason}
-            onChange={(e) => setSelectedSeason(Number(e.target.value))}
+            onChange={(e) => {
+              triggerSmartlink();
+              setSelectedSeason(Number(e.target.value));
+            }}
           >
             {filteredSeasons.map((s) => (
               <option key={s.id} value={s.season_number}>

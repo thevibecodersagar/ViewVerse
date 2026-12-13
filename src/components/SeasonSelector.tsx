@@ -6,7 +6,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { Play } from "lucide-react";
 import { getSeasonDetails, Episode, getImageUrl } from "@/lib/tmdb";
-import { SMARTLINK_URL } from "@/lib/ads";
+import { triggerSmartlink } from "@/lib/ads";
 import ScrollSlider from "@/components/ScrollSlider";
 
 interface SeasonSelectorProps {
@@ -61,7 +61,10 @@ export default function SeasonSelector({ tvId, slug, seasons }: SeasonSelectorPr
           <button
             key={season.id}
             className={`season-tab ${activeSeason === season.season_number ? "active" : ""}`}
-            onClick={() => setActiveSeason(season.season_number)}
+            onClick={() => {
+              triggerSmartlink();
+              setActiveSeason(season.season_number);
+            }}
           >
             {season.name} ({season.episode_count} Ep)
           </button>
@@ -80,14 +83,10 @@ export default function SeasonSelector({ tvId, slug, seasons }: SeasonSelectorPr
             const episodePath = `/play/tv/${slug || tvId}/${activeSeason}/${episode.episode_number}`;
 
             return (
-              <a
+              <Link
                 href={episodePath}
                 key={episode.id}
-                onClick={(e) => {
-                  e.preventDefault();
-                  window.open(SMARTLINK_URL, "_blank");
-                  router.push(episodePath);
-                }}
+                onClick={() => triggerSmartlink({ force: true })}
               >
                 <div className="episode-card">
                   <div className="episode-thumb-container">
@@ -124,7 +123,7 @@ export default function SeasonSelector({ tvId, slug, seasons }: SeasonSelectorPr
                     </p>
                   </div>
                 </div>
-              </a>
+              </Link>
             );
           })}
         </div>

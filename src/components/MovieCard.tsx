@@ -1,12 +1,11 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import Link from "next/link";
 import Image from "next/image";
 import { Star } from "lucide-react";
 import { MovieOrShow, getImageUrl } from "@/lib/tmdb";
 import { contentPath } from "@/lib/seo";
-import { SMARTLINK_URL } from "@/lib/ads";
+import { triggerSmartlink } from "@/lib/ads";
 
 interface MovieCardProps {
   item: MovieOrShow;
@@ -22,20 +21,12 @@ export default function MovieCard({ item, type }: MovieCardProps) {
   const year = date ? new Date(date).getFullYear() : "N/A";
   const rating = item.vote_average ? item.vote_average.toFixed(1) : "N/A";
 
-  const router = useRouter();
-
-  const handleClick = (e: React.MouseEvent) => {
-    e.preventDefault();
-
-    // Open Smartlink in new tab
-    window.open(SMARTLINK_URL, "_blank");
-
-    // Smoothly route current tab to content details
-    router.push(detailHref);
-  };
-
   return (
-    <Link href={detailHref} onClick={handleClick} title={`Watch ${title}${year !== "N/A" ? ` (${year})` : ""} online`}>
+    <Link
+      href={detailHref}
+      onClick={() => triggerSmartlink()}
+      title={`Watch ${title}${year !== "N/A" ? ` (${year})` : ""} online`}
+    >
       <div className="movie-card">
         <div className="movie-card-img-container">
           {item.poster_path ? (

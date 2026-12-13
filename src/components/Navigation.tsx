@@ -5,6 +5,7 @@ import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { Home, Film, Tv, Sparkles, Search, Download } from "lucide-react";
 import { APP_WEBSITE_URL, openAppDownloadModal } from "./AppDownloadModal";
+import { triggerSmartlink } from "@/lib/ads";
 
 interface NavItem {
   name: string;
@@ -77,7 +78,7 @@ export default function Navigation() {
                   key={item.href}
                   className={`sidebar-item ${active ? "active" : ""}`}
                 >
-                  <Link href={item.href}>
+                  <Link href={item.href} onClick={() => triggerSmartlink({ cooldownMs: 15000 })}>
                     <Icon size={20} />
                     <span>{item.name}</span>
                   </Link>
@@ -129,6 +130,7 @@ export default function Navigation() {
             <Link
               key={item.href}
               href={item.href}
+              onClick={() => triggerSmartlink({ cooldownMs: 15000 })}
               className={`mobile-nav-item ${active ? "active" : ""}`}
             >
               <Icon size={22} />

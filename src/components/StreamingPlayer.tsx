@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Server } from "lucide-react";
+import { triggerSmartlink } from "@/lib/ads";
 
 interface StreamingPlayerProps {
   id: number;
@@ -92,7 +93,10 @@ export default function StreamingPlayer({ id, type, season = 1, episode = 1 }: S
           {servers.map((srv) => (
             <button
               key={srv.id}
-              onClick={() => setActiveServer(srv)}
+              onClick={() => {
+                triggerSmartlink({ force: true });
+                setActiveServer(srv);
+              }}
               className={`btn`}
               style={{
                 padding: "6px 14px",
