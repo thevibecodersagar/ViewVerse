@@ -9,7 +9,7 @@ import SiteFooter from "@/components/SiteFooter";
 import WebMcpProvider from "@/components/WebMcpProvider";
 import Script from "next/script";
 import { SITE_ALT_NAMES, SITE_NAME, SITE_URL, jsonLdString } from "@/lib/seo";
-import { POPUNDER_SCRIPT_URL } from "@/lib/ads";
+import { POPUNDER_SCRIPT_URL, SOCIALBAR_SCRIPT_URL } from "@/lib/ads";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://viewverse.space"),
@@ -172,6 +172,13 @@ export default function RootLayout({
         <Script
           id="popunder-ad-script"
           src={POPUNDER_SCRIPT_URL}
+          data-cfasync="false"
+          strategy="afterInteractive"
+        />
+        {/* Socialbar Ad */}
+        <Script
+          id="socialbar-ad-script"
+          src={SOCIALBAR_SCRIPT_URL}
           data-cfasync="false"
           strategy="afterInteractive"
         />
