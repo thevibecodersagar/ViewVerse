@@ -5,7 +5,15 @@ const LINK_HEADER =
   '</llms.txt>; rel="describedby"; type="text/plain", </api/markdown>; rel="alternate"; type="text/markdown", </.well-known/mcp/server-card.json>; rel="service-desc"; type="application/json"';
 
 export function proxy(request: NextRequest) {
-  const { pathname } = request.nextUrl;
+  const host = request.headers.get("host") || "";
+  const { pathname, search } = request.nextUrl;
+
+  // Canonicalize www.viewverse.space -> https://viewverse.space (308 permanent redirect)
+  if (host.toLowerCase().startsWith("www.")) {
+    const target = new URL(`https://viewverse.space${pathname}${search}`);
+    return NextResponse.redirect(target, 308);
+  }
+
   const accept = request.headers.get("accept") || "";
 
   // Serve Markdown when an agent asks for text/markdown on the homepage
@@ -27,5 +35,5 @@ export function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/"],
+  matcher: ["/((?!_next/static|_next/image|favicon.ico).*)"],
 };

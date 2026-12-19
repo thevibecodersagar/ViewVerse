@@ -20,18 +20,22 @@ function toEntry(
   type: ContentType,
   item: MovieOrShow,
   priority: number,
-  changeFrequency: "daily" | "weekly"
+  changeFrequency: "daily" | "weekly",
+  todayDate: string
 ): MetadataRoute.Sitemap[number] {
   const images: string[] = [];
   if (item.poster_path) images.push(`${TMDB_IMAGE_BASE}/w500${item.poster_path}`);
   if (item.backdrop_path) images.push(`${TMDB_IMAGE_BASE}/w1280${item.backdrop_path}`);
 
+  // Use clean YYYY-MM-DD date within valid range (never pre-2020 or future) for Google Sitemap <lastmod>
   const releaseDate = item.release_date || item.first_air_date;
   const parsedDate = releaseDate ? new Date(releaseDate) : null;
+  const minValid = new Date("2020-01-01T00:00:00Z");
+  const now = new Date();
   const lastModified =
-    parsedDate && !Number.isNaN(parsedDate.getTime()) && parsedDate <= new Date()
-      ? parsedDate
-      : new Date();
+    parsedDate && !Number.isNaN(parsedDate.getTime()) && parsedDate >= minValid && parsedDate <= now
+      ? parsedDate.toISOString().split("T")[0]
+      : todayDate;
 
   return {
     url: contentUrl(type, item),
@@ -65,7 +69,7 @@ function pageJobs(
 }
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const now = new Date();
+  const now = new Date().toISOString().split("T")[0];
 
   const staticPages: MetadataRoute.Sitemap = [
     { url: SITE_URL, lastModified: now, changeFrequency: "daily", priority: 1.0 },
@@ -137,7 +141,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       for (const item of items) {
         if (movieMap.size + tvMap.size >= MAX_CONTENT_URLS) break;
         if (!targetMap.has(item.id)) {
-          targetMap.set(item.id, toEntry(job.kind, item, job.priority, job.freq));
+          targetMap.set(item.id, toEntry(job.kind, item, job.priority, job.freq, now));
         }
       }
     });
